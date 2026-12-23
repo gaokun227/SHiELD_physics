@@ -2445,7 +2445,7 @@
 
 !  ---  inputs:
      &     ( plyr,plvl,tlyr,tvly,qlyr,qstl,rhly,clw,cnvw,cnvc,          &
-     &       xlat,xlon,qw,qr,qi,qs,qg,qa,slmsk,cldtot,                  &
+     &       xlat,xlon,qw,qr,qi,qs,qg,qa,slmsk,snowd,cldtot,            &
      &       IX, NLAY, NLP1,                                            &
 !  ---  outputs:
      &       clouds,clds,mtop,mbot                                      &
@@ -2489,6 +2489,7 @@
 !                     range, otherwise see in-line comment              !
 !   xlon  (IX)      : grid longitude in radians  (not used)             !
 !   slmsk (IX)      : sea/land mask array (sea:0,land:1,sea-ice:2)      !
+!   snowd (IX)      : snow depth in mm (used by cld_eff_rad_v2 only)    !
 !   IX              : horizontal dimention                              !
 !   NLAY,NLP1       : vertical layer/level dimensions                   !
 !                                                                       !
@@ -2525,6 +2526,7 @@
       use gfdl_cloud_microphys_mod, only: cloud_diagnosis
 #else
       use gfdl_cld_mp_mod, only: cld_eff_rad
+      use cld_eff_rad_v2_mod, only: cld_eff_rad_v2, use_cld_eff_rad_v2
 #endif
 !
       implicit none
@@ -2540,7 +2542,7 @@
       real (kind=kind_phys), dimension(:,:), intent(inout) :: cldtot
 
       real (kind=kind_phys), dimension(:),   intent(in) :: xlat, xlon,  &
-     &       slmsk
+     &       slmsk, snowd
 
 !  ---  outputs
       real (kind=kind_phys), dimension(:,:,:), intent(out) :: clouds
@@ -2578,18 +2580,34 @@
       stop 123
 #else
 #ifdef GFS_CLOUD_OVERLAP
+      if (use_cld_eff_rad_v2) then
+      call cld_eff_rad_v2 (1, IX, 1, NLAY, slmsk, plyr*100,             &
+     &                  abs(plvl(:,1:NLAY)-plvl(:,2:NLAY+1))*100,       &
+     &                  tlyr, qw, qi, qr, qs, qg, cwp, cip, crp,        &
+     &                  csp, cgp, rew, rei, rer, res, reg, cldtot,      &
+     &                  cldtot, snowd, cnvw=cnvw)
+      else
       call cld_eff_rad (1, IX, 1, NLAY, slmsk, plyr*100,                &
      &                  abs(plvl(:,1:NLAY)-plvl(:,2:NLAY+1))*100, tlyr, &
      &                  qlyr, qw, qi, qr, qs, qg, qa, cwp, cip, crp,    &
      &                  csp, cgp, rew, rei, rer, res, reg, cldtot,      &
      &                  cldtot, cnvw=cnvw)
+      endif
       cldcnv = cnvc
 #else
+      if (use_cld_eff_rad_v2) then
+      call cld_eff_rad_v2 (1, IX, 1, NLAY, slmsk, plyr*100,             &
+     &                  abs(plvl(:,1:NLAY)-plvl(:,2:NLAY+1))*100,       &
+     &                  tlyr, qw, qi, qr, qs, qg, cwp, cip, crp,        &
+     &                  csp, cgp, rew, rei, rer, res, reg, cldtot,      &
+     &                  cldtot, snowd, cnvw=cnvw, cnvc=cnvc)
+      else
       call cld_eff_rad (1, IX, 1, NLAY, slmsk, plyr*100,                &
      &                  abs(plvl(:,1:NLAY)-plvl(:,2:NLAY+1))*100, tlyr, &
      &                  qlyr, qw, qi, qr, qs, qg, qa, cwp, cip, crp,    &
      &                  csp, cgp, rew, rei, rer, res, reg, cldtot,      &
      &                  cldtot, cnvw=cnvw, cnvc=cnvc)
+      endif
       cldcnv = 0.0
 #endif
 #endif

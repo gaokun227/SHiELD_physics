@@ -1627,7 +1627,7 @@
                          tracer1(:,1:lmk,Model%ntiw), &
                          tracer1(:,1:lmk,Model%ntsw), &
                          tracer1(:,1:lmk,Model%ntgl), qa, &
-                         Sfcprop%slmsk, &
+                         Sfcprop%slmsk, Sfcprop%snowd, &
                          tracer1(:,1:lmk,Model%ntclamt),&
                          im, lmk, lmp, clouds, cldsa, mtopa, mbota)    !  ---  outputs
           endif

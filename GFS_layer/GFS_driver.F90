@@ -14,6 +14,7 @@ module GFS_driver
   use module_radlw_parameters,  only: topflw_type, sfcflw_type
   use funcphys,                 only: gfuncphys
   use gfdl_cld_mp_mod,          only: gfdl_cld_mp_init, gfdl_cld_mp_end
+  use cld_eff_rad_v2_mod,       only: cld_eff_rad_v2_init
   use myj_pbl_mod,              only: myj_pbl_init
   use myj_jsfc_mod,             only: myj_jsfc_init
 #if defined (USE_COSP)
@@ -228,6 +229,7 @@ module GFS_driver
     !--- initialize GFDL Cloud microphysics
     if (Model%ncld == 5) then
       call gfdl_cld_mp_init (Model%input_nml_file, Init_parm%logunit, Init_parm%hydro)
+      call cld_eff_rad_v2_init (Model%input_nml_file, Init_parm%logunit)
     endif
 
     !--- initialize ras
